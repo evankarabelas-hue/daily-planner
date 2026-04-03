@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Daily Planner</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #F1F3F4;
+      color: #202124;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .app { max-width: 660px; margin: 0 auto; }
+
+    .app-title {
+      text-align: center; font-size: 26px; font-weight: 700;
+      color: #1A73E8; margin-bottom: 4px; letter-spacing: -0.5px;
+    }
+    .app-sub { text-align: center; font-size: 14px; color: #5F6368; margin-bottom: 2rem; }
+
+    .step-row { display: flex; gap: 14px; margin-bottom: 1rem; align-items: stretch; }
+    .step-icon-col { display: flex; flex-direction: column; align-items: center; }
+    .step-circle {
+      width: 42px; height: 42px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; border: none;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+    }
+    .step-line { width: 2px; flex: 1; min-height: 10px; background: #DADCE0; margin-top: 4px; }
+    .step-body { flex: 1; padding-bottom: 1.25rem; }
+    .step-label { font-size: 11px; font-weight: 700; color: #5F6368; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.07em; }
+    .step-sublabel { font-size: 12px; color: #9AA0A6; margin-bottom: 8px; margin-top: -2px; }
+
+    .smart-hint {
+      font-size: 12px; color: #5F6368;
+      margin-bottom: 10px; padding: 8px 12px;
+      background: #E8F0FE; border-radius: 8px;
+      border: 1px solid #C5D8FC;
+    }
+
+    .card {
+      background: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+    }
+
+    label { font-size: 12px; font-weight: 500; color: #5F6368; display: block; margin-bottom: 4px; letter-spacing: 0.01em; }
+
+    input[type=text], input[type=time], input[type=number] {
+      width: 100%; font-size: 14px;
+      border: 1.5px solid #DADCE0;
+      border-radius: 8px;
+      padding: 9px 11px;
+      background: #fff;
+      color: #202124;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:focus { border-color: #1A73E8; box-shadow: 0 0 0 3px rgba(26,115,232,0.12); background: #fff; }
+
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 10px; }
+
+    .mins-wrap { display: flex; align-items: center; gap: 6px; }
+    .mins-wrap input { flex: 1; }
+    .mins-tag { font-size: 13px; color: #9AA0A6; white-space: nowrap; }
+
+    .commit-row { display: flex; gap: 10px; align-items: flex-end; margin-bottom: 10px; }
+    .commit-name-wrap { flex: 2; }
+    .commit-times { display: flex; gap: 10px; }
+
+    .rmv-btn {
+      width: 30px; height: 30px; border-radius: 50%;
+      border: none; background: transparent;
+      font-size: 18px; color: #BDC1C6; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      transition: color 0.12s, background 0.12s;
+    }
+    .rmv-btn:hover { color: #EA4335; background: #FCE8E6; }
+
+    .icon-add-btn {
+      display: flex; align-items: center; gap: 6px;
+      padding: 7px 14px; border-radius: 8px;
+      border: 1.5px solid #DADCE0; background: transparent;
+      cursor: pointer; font-size: 13px; color: #1A73E8; font-weight: 500;
+      font-family: inherit; margin-top: 8px; transition: background 0.12s;
+    }
+    .icon-add-btn:hover { background: #E8F0FE; border-color: #1A73E8; }
+
+    .task-block {
+      background: #fff; border-radius: 10px;
+      padding: 14px; margin-bottom: 10px;
+      border: 1.5px solid #DADCE0;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .task-block:focus-within { border-color: #1A73E8; box-shadow: 0 0 0 3px rgba(26,115,232,0.08); }
+    .task-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .task-num-badge {
+      width: 26px; height: 26px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; flex-shrink: 0;
+    }
+    .t1-badge { background: #E8F0FE; color: #1A73E8; }
+    .t2-badge { background: #E6F4EA; color: #137333; }
+    .t3-badge { background: #FEF7E0; color: #B06000; }
+    .t4-badge { background: #FCE8E6; color: #C5221F; }
+    .t5-badge { background: #F3E8FD; color: #7B1FA2; }
+
+    .mic-btn {
+      width: 34px; height: 34px; border-radius: 50%;
+      border: 1.5px solid #DADCE0; background: #fff;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0; transition: all 0.15s;
+    }
+    .mic-btn:hover { background: #E8F0FE; border-color: #1A73E8; }
+    .mic-btn.listening { background: #FCE8E6; border-color: #EA4335; }
+    .mic-btn svg { width: 15px; height: 15px; stroke: #5F6368; }
+    .mic-btn.listening svg { stroke: #C5221F; }
+    .add-priority-btn { background: none; border: 1.5px dashed #DADCE0; color: #5F6368; border-radius: 8px; padding: 8px 16px; font-size: 13px; cursor: pointer; width: 100%; margin-top: 4px; font-family: inherit; transition: all 0.12s; }
+    .add-priority-btn:hover { background: #E8F0FE; border-color: #1A73E8; color: #1A73E8; }
+    .remove-priority-btn { background: none; border: none; color: #BDC1C6; font-size: 14px; cursor: pointer; padding: 0 4px; line-height: 1; }
+    .remove-priority-btn:hover { color: #EA4335; }
+
+    .voice-status { font-size: 11px; color: #9AA0A6; min-height: 16px; margin-top: 2px; }
+    .voice-status.active { color: #C5221F; }
+
+    .pri-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pri-btn {
+      padding: 5px 12px; border-radius: 99px;
+      border: 1.5px solid #DADCE0; background: transparent;
+      font-size: 12px; font-weight: 500; color: #5F6368; cursor: pointer;
+      font-family: inherit; transition: all 0.12s;
+    }
+    .pri-high.on { background: #E6F4EA; color: #137333; border-color: #34A853; }
+    .pri-med.on  { background: #FEF7E0; color: #B06000; border-color: #FBBC04; }
+    .pri-low.on  { background: #FCE8E6; color: #C5221F; border-color: #EA4335; }
+
+    .energy-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .eng-btn {
+      padding: 8px 18px; border-radius: 99px;
+      border: 1.5px solid #DADCE0; background: #fff;
+      font-size: 13px; font-weight: 500; color: #5F6368; cursor: pointer;
+      font-family: inherit; display: flex; align-items: center; gap: 6px;
+      transition: all 0.12s;
+    }
+    .eng-btn:hover { background: #E8F0FE; border-color: #1A73E8; color: #1A73E8; }
+    .eng-btn.on { background: #E8F0FE; color: #1A73E8; border-color: #1A73E8; }
+
+    .gen-btn {
+      width: 100%; padding: 14px;
+      font-size: 15px; font-weight: 600;
+      border-radius: 10px; border: none; cursor: pointer;
+      background: #1A73E8; color: #fff;
+      font-family: inherit; margin-top: 0.75rem;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: background 0.15s, box-shadow 0.15s;
+      box-shadow: 0 1px 3px rgba(26,115,232,0.4);
+    }
+    .gen-btn:hover { background: #1557B0; box-shadow: 0 2px 6px rgba(26,115,232,0.5); }
+    .gen-btn:active { background: #0F3E7E; transform: scale(0.99); }
+
+    /* Output */
+    .output-wrap { margin-top: 1.5rem; }
+    .out-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+    .out-title { font-size: 20px; font-weight: 700; color: #202124; }
+    .reset-btn {
+      font-size: 13px; font-weight: 500; color: #1A73E8; background: none;
+      border: 1.5px solid #1A73E8; border-radius: 8px;
+      padding: 6px 14px; cursor: pointer; font-family: inherit;
+      transition: background 0.12s;
+    }
+    .reset-btn:hover { background: #E8F0FE; }
+
+    /* Next Up */
+    .next-up-card {
+      margin-bottom: 1.25rem; background: #ffffff;
+      border: none; border-radius: 12px; padding: 1rem 1.25rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+    }
+    .next-up-badge {
+      font-size: 11px; font-weight: 700; background: #E8F0FE; color: #1A73E8;
+      padding: 3px 10px; border-radius: 99px; display: inline-block; margin-bottom: 10px; letter-spacing: 0.04em;
+    }
+    .next-up-task { font-size: 16px; font-weight: 600; color: #202124; margin-bottom: 4px; }
+    .next-up-time { font-size: 13px; color: #5F6368; margin-bottom: 10px; }
+    .countdown-pill {
+      display: flex; align-items: center; gap: 6px;
+      background: #F1F3F4; border: 1.5px solid #DADCE0;
+      border-radius: 8px; padding: 8px 14px;
+      font-size: 14px; font-weight: 500; color: #202124; width: fit-content;
+    }
+    .countdown-now {
+      display: flex; align-items: center; gap: 8px;
+      background: #E6F4EA; border-radius: 8px; padding: 8px 14px;
+      font-size: 14px; font-weight: 500; color: #137333;
+      border: 1.5px solid #34A853; width: fit-content;
+    }
+    .pulse {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #34A853; flex-shrink: 0; animation: blink 1.4s infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.25} }
+
+    /* All done */
+    .all-done-card {
+      margin-bottom: 1.25rem; background: #E6F4EA;
+      border: 1.5px solid #34A853; border-radius: 12px; padding: 1rem 1.25rem;
+      display: flex; align-items: center; gap: 10px;
+      font-size: 14px; font-weight: 500; color: #137333;
+    }
+
+    /* Schedule rows */
+    .tb-row {
+      display: flex; gap: 10px; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid #F1F3F4;
+    }
+    .tb-row:last-child { border-bottom: none; }
+    .tb-time-col { font-size: 12px; color: #5F6368; min-width: 96px; font-weight: 500; }
+    .tb-pill {
+      font-size: 13px; font-weight: 500;
+      padding: 5px 13px; border-radius: 99px;
+      flex: 1; display: flex; align-items: center; gap: 6px;
+    }
+    .tp-high { background: #E6F4EA; color: #137333; }
+    .tp-med  { background: #FEF7E0; color: #B06000; }
+    .tp-low  { background: #FCE8E6; color: #C5221F; }
+    .tbr { background: #F1F3F4; color: #5F6368; }
+    .tbc { background: #E8F0FE; color: #1A73E8; }
+    .tb-dur { font-size: 11px; color: #9AA0A6; min-width: 60px; text-align: right; white-space: nowrap; }
+
+    /* Skipped / tip messages */
+    .skipped-msg {
+      margin-top: 1rem; padding: 10px 14px;
+      background: #FEF7E0; border-radius: 10px;
+      font-size: 13px; color: #B06000;
+      border: 1px solid #FBBC04;
+    }
+    .energy-tip {
+      margin-top: 1rem; padding: 10px 14px;
+      background: #E6F4EA; border-radius: 10px;
+      font-size: 13px; color: #137333;
+      border: 1px solid #34A853;
+    }
+
+    @media (max-width: 480px) {
+      .row2 { grid-template-columns: 1fr; }
+      .commit-row { flex-wrap: wrap; }
+      .commit-name-wrap { flex: 1 1 100%; }
+      .commit-times { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="app-title">My daily planner</div>
+    <div class="app-sub">Plan your day in seconds — speak or type your tasks</div>
+
+    <div id="form-wrap">
+
+      <div style="display:flex;justify-content:flex-end;margin-bottom:8px">
+        <button class="reset-btn" onclick="startOver()">Start over</button>
+      </div>
+
+      <!-- Step 1: Time -->
+      <div class="step-row">
+        <div class="step-icon-col">
+          <div class="step-circle" style="background:#FAEEDA">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#854F0B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+          </div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-body">
+          <div class="step-label">Available time</div>
+          <div class="card">
+            <div class="row2">
+              <div><label>Start</label><input type="time" id="start-time"></div>
+              <div><label>End</label><input type="time" id="end-time"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Commitments -->
+      <div class="step-row">
+        <div class="step-icon-col">
+          <div class="step-circle" style="background:#FAECE7">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#993C1D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          </div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-body">
+          <div class="step-label">Existing commitments</div>
+          <div class="step-sublabel">Add anything already locked in — name, time, and how long it lasts</div>
+          <div class="card">
+            <div id="commits-list">
+              <div class="commit-row">
+                <div class="commit-name-wrap">
+                  <label>Activity</label>
+                  <input type="text" class="commit-txt" placeholder="e.g. School pickup">
+                </div>
+                <div class="commit-times">
+                  <div><label>Start</label><input type="time" class="commit-t"></div>
+                  <div class="commit-end-wrap"><label>End</label><input type="time" class="commit-end-t"></div>
+                </div>
+                <div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;flex-shrink:0">
+                  <label style="font-size:10px;white-space:nowrap">No end</label>
+                  <input type="checkbox" class="commit-noend" onchange="toggleNoEnd(this)" style="width:16px;height:16px;cursor:pointer;accent-color:#1A73E8">
+                </div>
+                <button class="rmv-btn" onclick="rmCommit(this)" style="margin-bottom:2px">×</button>
+              </div>
+            </div>
+            <button class="icon-add-btn" onclick="addCommit()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Add commitment
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Tasks -->
+      <div class="step-row">
+        <div class="step-icon-col">
+          <div class="step-circle" style="background:#EEEDFE">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#534AB7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          </div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-body">
+          <div class="step-label">Top priorities for today</div>
+          <div class="smart-hint">We'll schedule these based on priority and your available time.</div>
+          <div id="tasks-list">
+
+            <div class="task-block">
+              <div class="task-header">
+                <span class="task-num-badge t1-badge">1</span>
+                <input type="text" class="task-name" placeholder="What's your most important task?" style="flex:1">
+                <button class="mic-btn" onclick="startVoice(this)" title="Tap to speak">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+                </button>
+              </div>
+              <div class="voice-status"></div>
+              <div class="row2" style="margin-top:6px">
+                <div><label>Duration</label><div class="mins-wrap"><input type="number" class="task-dur" min="15" max="720" step="15" value="60"><span class="mins-tag">mins</span></div></div>
+                <div><label>Priority</label><div class="pri-row">
+                  <button class="pri-btn pri-high on" onclick="setPri(this,'high')">High</button>
+                  <button class="pri-btn pri-med" onclick="setPri(this,'med')">Medium</button>
+                  <button class="pri-btn pri-low" onclick="setPri(this,'low')">Low</button>
+                </div></div>
+              </div>
+            </div>
+
+            <div class="task-block">
+              <div class="task-header">
+                <span class="task-num-badge t2-badge">2</span>
+                <input type="text" class="task-name" placeholder="Second priority" style="flex:1">
+                <button class="mic-btn" onclick="startVoice(this)" title="Tap to speak">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+                </button>
+              </div>
+              <div class="voice-status"></div>
+              <div class="row2" style="margin-top:6px">
+                <div><label>Duration</label><div class="mins-wrap"><input type="number" class="task-dur" min="15" max="720" step="15" value="45"><span class="mins-tag">mins</span></div></div>
+                <div><label>Priority</label><div class="pri-row">
+                  <button class="pri-btn pri-high" onclick="setPri(this,'high')">High</button>
+                  <button class="pri-btn pri-med on" onclick="setPri(this,'med')">Medium</button>
+                  <button class="pri-btn pri-low" onclick="setPri(this,'low')">Low</button>
+                </div></div>
+              </div>
+            </div>
+
+            <div class="task-block">
+              <div class="task-header">
+                <span class="task-num-badge t3-badge">3</span>
+                <input type="text" class="task-name" placeholder="Third priority" style="flex:1">
+                <button class="mic-btn" onclick="startVoice(this)" title="Tap to speak">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+                </button>
+              </div>
+              <div class="voice-status"></div>
+              <div class="row2" style="margin-top:6px">
+                <div><label>Duration</label><div class="mins-wrap"><input type="number" class="task-dur" min="15" max="720" step="15" value="45"><span class="mins-tag">mins</span></div></div>
+                <div><label>Priority</label><div class="pri-row">
+                  <button class="pri-btn pri-high" onclick="setPri(this,'high')">High</button>
+                  <button class="pri-btn pri-med" onclick="setPri(this,'med')">Medium</button>
+                  <button class="pri-btn pri-low on" onclick="setPri(this,'low')">Low</button>
+                </div></div>
+              </div>
+            </div>
+
+            <div class="task-block" id="task-block-4" style="display:none">
+              <div class="task-header">
+                <span class="task-num-badge t4-badge">4</span>
+                <input type="text" class="task-name" placeholder="Fourth priority (optional)" style="flex:1">
+                <button class="mic-btn" onclick="startVoice(this)" title="Tap to speak">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+                </button>
+                <button class="remove-priority-btn" onclick="removePriority(4)" title="Remove">&#10005;</button>
+              </div>
+              <div class="voice-status"></div>
+              <div class="row2" style="margin-top:6px">
+                <div><label>Duration</label><div class="mins-wrap"><input type="number" class="task-dur" min="15" max="720" step="15" value="30"><span class="mins-tag">mins</span></div></div>
+                <div><label>Priority</label><div class="pri-row">
+                  <button class="pri-btn pri-high" onclick="setPri(this,'high')">High</button>
+                  <button class="pri-btn pri-med" onclick="setPri(this,'med')">Medium</button>
+                  <button class="pri-btn pri-low on" onclick="setPri(this,'low')">Low</button>
+                </div></div>
+              </div>
+            </div>
+
+            <div class="task-block" id="task-block-5" style="display:none">
+              <div class="task-header">
+                <span class="task-num-badge t5-badge">5</span>
+                <input type="text" class="task-name" placeholder="Fifth priority (optional)" style="flex:1">
+                <button class="mic-btn" onclick="startVoice(this)" title="Tap to speak">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+                </button>
+                <button class="remove-priority-btn" onclick="removePriority(5)" title="Remove">&#10005;</button>
+              </div>
+              <div class="voice-status"></div>
+              <div class="row2" style="margin-top:6px">
+                <div><label>Duration</label><div class="mins-wrap"><input type="number" class="task-dur" min="15" max="720" step="15" value="30"><span class="mins-tag">mins</span></div></div>
+                <div><label>Priority</label><div class="pri-row">
+                  <button class="pri-btn pri-high" onclick="setPri(this,'high')">High</button>
+                  <button class="pri-btn pri-med" onclick="setPri(this,'med')">Medium</button>
+                  <button class="pri-btn pri-low on" onclick="setPri(this,'low')">Low</button>
+                </div></div>
+              </div>
+            </div>
+
+            <div id="add-priority-btn-wrap" style="margin:6px 0 2px">
+              <button class="add-priority-btn" onclick="addPriority()">+ Add priority</button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 4: Energy -->
+      <div class="step-row">
+        <div class="step-icon-col">
+          <div class="step-circle" style="background:#E1F5EE">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F6E56" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          </div>
+        </div>
+        <div class="step-body">
+          <div class="step-label">When are you most productive? <span style="font-weight:400;color:#9b9b9b;text-transform:none;letter-spacing:0">(optional)</span></div>
+          <div class="card">
+            <div class="energy-row">
+              <button class="eng-btn" id="eng-morning" onclick="setEnergy('morning')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                Morning
+              </button>
+              <button class="eng-btn" id="eng-afternoon" onclick="setEnergy('afternoon')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M17 18a5 5 0 0 0-10 0"/><line x1="12" y1="2" x2="12" y2="9"/><line x1="4.22" y1="10.22" x2="5.64" y2="11.64"/><line x1="2" y1="18" x2="4" y2="18"/><line x1="20" y1="18" x2="22" y2="18"/><line x1="18.36" y1="11.64" x2="19.78" y2="10.22"/></svg>
+                Afternoon
+              </button>
+              <button class="eng-btn" id="eng-evening" onclick="setEnergy('evening')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                Evening
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button class="gen-btn" onclick="buildSchedule()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Build my schedule
+      </button>
+    </div>
+
+    <!-- Output -->
+    <div id="output-wrap" class="output-wrap" style="display:none">
+      <div class="out-header">
+        <span class="out-title">Your schedule for today</span>
+        <button class="reset-btn" onclick="reset()">Edit</button>
+      </div>
+
+      <div id="next-up-card" class="next-up-card" style="display:none">
+        <div class="next-up-badge">Next up</div>
+        <div class="next-up-task" id="nu-task-name"></div>
+        <div class="next-up-time" id="nu-task-time"></div>
+        <div id="nu-countdown-wrap"></div>
+      </div>
+
+      <div id="all-done-card" class="all-done-card" style="display:none">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1D9E75" stroke-width="2" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        All tasks complete for today. Great work!
+      </div>
+
+      <div class="card"><div id="sched-blocks"></div></div>
+      <div id="skipped-msg" class="skipped-msg" style="display:none"></div>
+      <div id="etip" class="energy-tip" style="display:none"></div>
+    </div>
+  </div>
+
+  <script>
+    let energy = null, activeRec = null, countdownInterval = null, scheduleBlocks = [];
+
+    function fmtDur(m) {
+      if (m < 60) return m + ' mins';
+      const h = Math.floor(m / 60), rem = m % 60;
+      let s = h === 1 ? '1 hr' : h + ' hrs';
+      if (rem > 0) s += ' ' + rem + ' mins';
+      return s;
+    }
+
+    function setEnergy(v) {
+      energy = v;
+      ['morning', 'afternoon', 'evening'].forEach(k => {
+        const el = document.getElementById('eng-' + k);
+        if (el) el.classList.toggle('on', k === v);
+      });
+    }
+
+    function setPri(btn, lvl) {
+      btn.closest('.pri-row').querySelectorAll('.pri-btn').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+    }
+
+    function getTaskPri(tb) {
+      if (tb.querySelector('.pri-high.on')) return 'high';
+      if (tb.querySelector('.pri-med.on')) return 'med';
+      return 'low';
+    }
+
+    function addCommit() {
+      const list = document.getElementById('commits-list');
+      const row = document.createElement('div');
+      row.className = 'commit-row';
+      row.innerHTML = '<div class="commit-name-wrap"><label>Activity</label><input type="text" class="commit-txt" placeholder="e.g. Work shift"></div><div class="commit-times"><div><label>Start</label><input type="time" class="commit-t"></div><div class="commit-end-wrap"><label>End</label><input type="time" class="commit-end-t"></div></div><div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;flex-shrink:0"><label style="font-size:10px;white-space:nowrap">No end</label><input type="checkbox" class="commit-noend" onchange="toggleNoEnd(this)" style="width:16px;height:16px;cursor:pointer;accent-color:#1A73E8"></div><button class="rmv-btn" onclick="rmCommit(this)" style="margin-bottom:2px">×</button>';
+      list.appendChild(row);
+    }
+
+    function rmCommit(btn) { btn.closest('.commit-row').remove(); }
+
+    function toggleNoEnd(cb) {
+      const wrap = cb.closest('.commit-row').querySelector('.commit-end-wrap');
+      wrap.style.opacity = cb.checked ? '0.35' : '1';
+      wrap.querySelector('.commit-end-t').disabled = cb.checked;
+    }
+
+    function toM(t) { if (!t) return 0; const [h, m] = t.split(':').map(Number); return h * 60 + m; }
+    function fmtT(m) {
+      const h = Math.floor(m / 60) % 24, mn = m % 60;
+      const ap = h >= 12 ? 'pm' : 'am', h12 = h % 12 || 12;
+      return h12 + ':' + (mn < 10 ? '0' : '') + mn + ' ' + ap;
+    }
+    function nowInMins() { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); }
+
+    function updateCountdown() {
+      const now = nowInMins();
+      const upcoming = scheduleBlocks.filter(b => b.type === 'task' && b.start + b.dur > now);
+      const nextCard = document.getElementById('next-up-card');
+      const doneCard = document.getElementById('all-done-card');
+
+      if (!upcoming.length) {
+        nextCard.style.display = 'none';
+        doneCard.style.display = 'flex';
+        return;
+      }
+
+      doneCard.style.display = 'none';
+      nextCard.style.display = 'block';
+
+      const next = upcoming[0];
+      document.getElementById('nu-task-name').textContent = next.name;
+      document.getElementById('nu-task-time').textContent = 'Starts at ' + fmtT(next.start);
+
+      const diff = next.start - now;
+      const wrap = document.getElementById('nu-countdown-wrap');
+
+      if (diff <= 0) {
+        wrap.innerHTML = '<div class="countdown-now"><div class="pulse"></div>Your next task is starting now.</div>';
+      } else {
+        const hrs = Math.floor(diff / 60), mins = diff % 60;
+        const label = (hrs > 0 ? hrs + 'h ' : '') + mins + 'm away';
+        wrap.innerHTML = `<div class="countdown-pill"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>${label}</div>`;
+      }
+    }
+
+    function removePriority(num) {
+      var block = document.getElementById('task-block-' + num);
+      block.querySelector('.task-name').value = '';
+      block.querySelector('.task-dur').value = '30';
+      block.querySelector('.voice-status').textContent = '';
+      block.style.display = 'none';
+      document.getElementById('add-priority-btn-wrap').style.display = '';
+      // if removing 4, also hide 5
+      if (num === 4) {
+        var b5 = document.getElementById('task-block-5');
+        b5.querySelector('.task-name').value = '';
+        b5.querySelector('.task-dur').value = '30';
+        b5.querySelector('.voice-status').textContent = '';
+        b5.style.display = 'none';
+      }
+    }
+
+    function addPriority() {
+      var b4 = document.getElementById('task-block-4');
+      var b5 = document.getElementById('task-block-5');
+      var btn = document.getElementById('add-priority-btn-wrap');
+      if (b4.style.display === 'none') {
+        b4.style.display = '';
+      } else if (b5.style.display === 'none') {
+        b5.style.display = '';
+        btn.style.display = 'none';
+      }
+    }
+
+    function startVoice(btn) {
+      if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+        btn.closest('.task-block').querySelector('.voice-status').textContent = 'Voice not supported in this browser';
+        return;
+      }
+      if (activeRec) { activeRec.stop(); activeRec = null; }
+      const tb = btn.closest('.task-block');
+      const inp = tb.querySelector('.task-name');
+      const stat = tb.querySelector('.voice-status');
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const rec = new SR();
+      rec.lang = 'en-US'; rec.interimResults = true; rec.maxAlternatives = 1;
+      activeRec = rec;
+      btn.classList.add('listening');
+      stat.textContent = 'Listening...'; stat.className = 'voice-status active';
+      rec.onresult = e => {
+        let t = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) t += e.results[i][0].transcript;
+        inp.value = t;
+        if (e.results[e.results.length - 1].isFinal) {
+          stat.textContent = 'Got it!'; stat.className = 'voice-status';
+          setTimeout(() => { stat.textContent = ''; }, 1500);
+        }
+      };
+      rec.onerror = () => { stat.textContent = 'Could not hear — try again'; stat.className = 'voice-status'; btn.classList.remove('listening'); };
+      rec.onend = () => { btn.classList.remove('listening'); activeRec = null; };
+      rec.start();
+    }
+
+    function buildSchedule() {
+      const s = toM(document.getElementById('start-time').value);
+      const e = toM(document.getElementById('end-time').value);
+      if (e <= s) { alert('End time must be after start time.'); return; }
+
+      const taskEls = document.querySelectorAll('.task-block');
+      let tasks = [];
+      taskEls.forEach((tb, i) => {
+        const name = tb.querySelector('.task-name').value.trim();
+        const dur = parseInt(tb.querySelector('.task-dur').value) || 60;
+        const pri = getTaskPri(tb);
+        if (name) tasks.push({ name, dur, pri, idx: i });
+      });
+      if (!tasks.length) { alert('Please enter at least one task.'); return; }
+
+      // Collect commitments
+      const commits = [];
+      document.querySelectorAll('.commit-row').forEach(r => {
+        const txt = r.querySelector('.commit-txt').value.trim();
+        const tval = r.querySelector('.commit-t').value;
+        const noEnd = r.querySelector('.commit-noend').checked;
+        const dur = noEnd ? 15 : Math.max(toM(r.querySelector('.commit-end-t').value) - toM(tval), 0);
+        if (txt && tval && dur > 0) commits.push({ name: txt, startMins: toM(tval), dur });
+      });
+      commits.sort((a, b) => a.startMins - b.startMins);
+
+      // Build free gaps between commitments
+      const BREAK = 5;
+      const tCls = { high: 'tp-high', med: 'tp-med', low: 'tp-low' };
+
+      function getFreeGaps(start, end, commitList) {
+        const gaps = [];
+        let cur = start;
+        commitList.forEach(c => {
+          if (c.startMins > cur) gaps.push({ start: cur, end: c.startMins });
+          cur = Math.max(cur, c.startMins + c.dur);
+        });
+        if (cur < end) gaps.push({ start: cur, end: end });
+        return gaps;
+      }
+
+      // Determine peak window based on energy
+      let peakStart = s, peakEnd = e;
+      if (energy === 'afternoon') { peakStart = Math.max(s, 720); peakEnd = e; }
+      else if (energy === 'evening') { peakStart = Math.max(s, s + Math.floor((e - s) * 2 / 3)); peakEnd = e; }
+      else { peakStart = s; peakEnd = s + Math.floor((e - s) / 3); } // morning = first third
+
+      const allGaps = getFreeGaps(s, e, commits);
+
+      // Separate peak gaps from off-peak gaps
+      function splitGapByPeak(gap, ps, pe) {
+        const result = { peak: [], offpeak: [] };
+        const gStart = gap.start, gEnd = gap.end;
+        const overlapStart = Math.max(gStart, ps);
+        const overlapEnd = Math.min(gEnd, pe);
+        if (overlapStart < overlapEnd) result.peak.push({ start: overlapStart, end: overlapEnd });
+        if (gStart < ps) result.offpeak.push({ start: gStart, end: Math.min(gEnd, ps) });
+        if (gEnd > pe) result.offpeak.push({ start: Math.max(gStart, pe), end: gEnd });
+        return result;
+      }
+
+      let peakGaps = [], offpeakGaps = [];
+      allGaps.forEach(g => {
+        const split = splitGapByPeak(g, peakStart, peakEnd);
+        peakGaps = peakGaps.concat(split.peak);
+        offpeakGaps = offpeakGaps.concat(split.offpeak);
+      });
+
+      // Place a task into the first gap that fits — only requires task.dur, break is added if room allows
+      function placeTask(task, gaps, blocks) {
+        for (let i = 0; i < gaps.length; i++) {
+          const g = gaps[i];
+          if (g.end - g.start >= task.dur) {
+            blocks.push({ type: 'task', name: task.name, start: g.start, dur: task.dur, cls: tCls[task.pri] || 'tp-high', pri: task.pri });
+            const afterTask = g.start + task.dur;
+            if (afterTask + BREAK <= g.end) {
+              blocks.push({ type: 'break', name: 'Break', start: afterTask, dur: BREAK, cls: 'tbr' });
+              gaps[i] = { start: afterTask + BREAK, end: g.end };
+            } else {
+              gaps[i] = { start: afterTask, end: g.end };
+            }
+            if (gaps[i].start >= gaps[i].end) gaps.splice(i, 1);
+            return true;
+          }
+        }
+        return false;
+      }
+
+      // Schedule high priority in peak gaps first, then overflow to offpeak
+      // Schedule med/low in offpeak gaps first, then overflow to peak
+      const highTasks = tasks.filter(t => t.pri === 'high');
+      const otherTasks = tasks.filter(t => t.pri !== 'high');
+
+      const blocks = [];
+      const skippedTasks = [];
+
+      highTasks.forEach(t => {
+        const placed = placeTask(t, peakGaps, blocks) || placeTask(t, offpeakGaps, blocks);
+        if (!placed) skippedTasks.push(t);
+      });
+      otherTasks.forEach(t => {
+        const placed = placeTask(t, offpeakGaps, blocks) || placeTask(t, peakGaps, blocks);
+        if (!placed) skippedTasks.push(t);
+      });
+
+      commits.forEach(c => {
+        blocks.push({ type: 'commit', name: c.name, start: c.startMins, dur: c.dur, cls: 'tbc' });
+      });
+      blocks.sort((a, b) => a.start - b.start);
+      scheduleBlocks = blocks;
+
+      const container = document.getElementById('sched-blocks');
+      container.innerHTML = '';
+      const icons = {
+        task:   '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>',
+        break:  '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg>',
+        commit: '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>'
+      };
+      blocks.forEach(b => {
+        const div = document.createElement('div');
+        div.className = 'tb-row';
+        const priTag = b.type === 'task' ? `<span style="font-size:11px;opacity:0.55;margin-left:2px">${b.pri}</span>` : '';
+        div.innerHTML = `<span class="tb-time-col">${fmtT(b.start)} – ${fmtT(b.start + b.dur)}</span><span class="tb-pill ${b.cls}">${icons[b.type] || ''} ${b.name}${priTag}</span><span class="tb-dur">${fmtDur(b.dur)}</span>`;
+        container.appendChild(div);
+      });
+
+
+      document.getElementById('form-wrap').style.display = 'none';
+      document.getElementById('output-wrap').style.display = 'block';
+
+      updateCountdown();
+      if (countdownInterval) clearInterval(countdownInterval);
+      countdownInterval = setInterval(updateCountdown, 60000);
+    }
+
+    function startOver() {
+      // Clear task names, reset durations and priority buttons
+      const durDefaults = [60, 45, 45, 30, 30];
+      document.querySelectorAll('.task-block').forEach((tb, i) => {
+        tb.querySelector('.task-name').value = '';
+        tb.querySelector('.voice-status').textContent = '';
+        const durInput = tb.querySelector('.task-dur');
+        if (durInput) durInput.value = durDefaults[i] || 30;
+        tb.querySelectorAll('.pri-btn').forEach(b => b.classList.remove('on'));
+        const highBtn = tb.querySelector('.pri-high');
+        if (highBtn) highBtn.classList.add('on');
+      });
+      // Reset available time
+      document.getElementById('start-time').value = '';
+      document.getElementById('end-time').value = '';
+      // Reset commitments to one blank row
+      const cl = document.getElementById('commits-list');
+      cl.innerHTML = '<div class="commit-row"><div class="commit-name-wrap"><label>Activity</label><input type="text" class="commit-txt" placeholder="e.g. School pickup"></div><div class="commit-times"><div><label>Start</label><input type="time" class="commit-t"></div><div class="commit-end-wrap"><label>End</label><input type="time" class="commit-end-t"></div></div><div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;flex-shrink:0"><label style="font-size:10px;white-space:nowrap">No end</label><input type="checkbox" class="commit-noend" onchange="toggleNoEnd(this)" style="width:16px;height:16px;cursor:pointer;accent-color:#1A73E8"></div><button class="rmv-btn" onclick="rmCommit(this)" style="margin-bottom:2px">×</button></div>';
+      // Clear energy selection
+      document.querySelectorAll('.energy-btn').forEach(b => b.classList.remove('on'));
+      // Hide priority blocks 4 & 5, show add button
+      document.getElementById('task-block-4').style.display = 'none';
+      document.getElementById('task-block-5').style.display = 'none';
+      document.getElementById('add-priority-btn-wrap').style.display = '';
+    }
+
+    function reset() {
+      if (countdownInterval) { clearInterval(countdownInterval); countdownInterval = null; }
+      scheduleBlocks = [];
+      document.getElementById('next-up-card').style.display = 'none';
+      document.getElementById('all-done-card').style.display = 'none';
+      document.getElementById('form-wrap').style.display = 'block';
+      document.getElementById('output-wrap').style.display = 'none';
+    }
+  </script>
+</body>
+</html>
